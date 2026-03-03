@@ -1,0 +1,36 @@
+import { Hono } from 'hono'
+import type { AppContext } from './shared/types'
+import { getConfig } from './config'
+import { authRouter } from './modules/auth/auth.routes'
+import { preferencesRouter } from './modules/preferences/preferences.routes'
+import { healthRouter } from './shared/routes/health'
+import { authMiddleware } from './shared/middleware/auth.middleware'
+import { corsMiddleware } from './shared/middleware/cors.middleware'
+import { errorHandler } from './shared/middleware/error-handler'
+import { logRequest } from './shared/middleware/log-request'
+import { vaultRouter } from './modules/vault/vault.routes'
+import { readingRouter } from './modules/reading/reading.routes'
+
+const { port } = getConfig()
+
+const app = new Hono<AppContext>()
+
+// ── Global middleware ──
+app.use('*', corsMiddleware)
+app.use('*', logRequest({ excludePaths: ['/'] }))
+app.onError(errorHandler)
+
+// ── Public routes ──
+app.route('/', healthRouter)
+app.route('/auth', authRouter)
+
+// ── Protected routes ──
+app.use('/vault/*', authMiddleware)
+app.use('/preferences/*', authMiddleware)
+app.use('/reading/*', authMiddleware)
+
+app.route('/vault', vaultRouter)
+app.route('/preferences', preferencesRouter)
+app.route('/reading', readingRouter)
+
+export default { port, fetch: app.fetch }
