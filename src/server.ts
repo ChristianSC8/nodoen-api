@@ -12,8 +12,10 @@ import { vaultRouter } from './modules/vault/vault.routes'
 import { readingRouter } from './modules/reading/reading.routes'
 import { writingRouter } from './modules/writing/writing.routes'
 import { engineRouter } from './modules/engine/engine.routes'
+import { printBanner } from './shared/utils/banner'
 
 const { port } = getConfig()
+printBanner()
 
 const app = new Hono<AppContext>()
 
