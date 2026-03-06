@@ -26,3 +26,12 @@ export type Session = {
     lang: Lang
     messages: Message[]
 }
+
+export type WritingSession = {
+    text: string
+    corrected: string
+    natural_version: string
+    level: CEFRLevel
+    lang: Lang
+    messages: Message[]
+}

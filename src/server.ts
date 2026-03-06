@@ -10,6 +10,8 @@ import { errorHandler } from './shared/middleware/error-handler'
 import { logRequest } from './shared/middleware/log-request'
 import { vaultRouter } from './modules/vault/vault.routes'
 import { readingRouter } from './modules/reading/reading.routes'
+import { writingRouter } from './modules/writing/writing.routes'
+import { engineRouter } from './modules/engine/engine.routes'
 
 const { port } = getConfig()
 
@@ -28,9 +30,13 @@ app.route('/auth', authRouter)
 app.use('/vault/*', authMiddleware)
 app.use('/preferences/*', authMiddleware)
 app.use('/reading/*', authMiddleware)
+app.use('/writing/*', authMiddleware)
+app.use('/events/*', authMiddleware)
 
 app.route('/vault', vaultRouter)
 app.route('/preferences', preferencesRouter)
 app.route('/reading', readingRouter)
+app.route('/writing', writingRouter)
+app.route('/events', engineRouter)
 
 export default { port, fetch: app.fetch }

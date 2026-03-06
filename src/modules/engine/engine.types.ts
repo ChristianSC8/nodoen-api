@@ -52,3 +52,10 @@ export type ProcessProductionsPayload = {
     session_id: string
     words: ProductionWordEntry[]
 }
+
+export type EventFilters = {
+    vault_id?: string
+    type?: string
+    module?: string
+    is_correct?: string
+}

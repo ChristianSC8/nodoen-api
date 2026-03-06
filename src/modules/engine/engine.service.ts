@@ -1,5 +1,9 @@
 import { Databases } from "node-appwrite"
 import { ProcessEncountersPayload, ProcessProductionsPayload, VaultCounters } from "./engine.types"
+import type { EventFilters } from "./engine.types"
+import type { PaginationParams } from "@shared/utils/pagination"
+import { buildOffset, buildPaginatedResponse } from "@shared/utils/pagination"
+import { ERRORS } from "@shared/errors"
 import type { VaultState } from "@modules/vault/vault.types"
 import * as vaultRepository from '../vault/vault.repository'
 import * as engineRepository from './engine.repository'
@@ -223,7 +227,69 @@ const evaluateTransition = async (
     return null
 }
 
+const getAllEvents = async (
+    databases: Databases,
+    userId: string,
+    filters: EventFilters,
+    params: PaginationParams
+) => {
+    const offset = buildOffset(params)
+
+    const result = await engineRepository.findAllEvents(
+        databases,
+        userId,
+        filters,
+        params.per_page,
+        offset
+    )
+
+    const events = result.documents.map(doc => ({
+        id: doc.$id,
+        vault_id: doc.vault_id,
+        type: doc.type,
+        module: doc.module,
+        fragment: doc.fragment,
+        is_correct: doc.is_correct,
+        error_type: doc.error_type,
+        created_at: doc.$createdAt,
+    }))
+
+    return buildPaginatedResponse(events, result.total, params)
+}
+
+const getEventById = async (
+    databases: Databases,
+    userId: string,
+    eventId: string
+) => {
+    const doc = await engineRepository.findEventById(
+        databases,
+        eventId
+    ).catch(() => null)
+
+    if (!doc) {
+        throw ERRORS.NotFound('Event')
+    }
+
+    if (doc.user_id !== userId) {
+        throw ERRORS.Forbidden('Only the owner can view this event')
+    }
+
+    return {
+        id: doc.$id,
+        vault_id: doc.vault_id,
+        type: doc.type,
+        module: doc.module,
+        fragment: doc.fragment,
+        is_correct: doc.is_correct,
+        error_type: doc.error_type,
+        created_at: doc.$createdAt,
+    }
+}
+
 export {
     processEncounters,
-    processProductions
+    processProductions,
+    getAllEvents,
+    getEventById
 }

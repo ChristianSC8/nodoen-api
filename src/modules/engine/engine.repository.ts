@@ -1,6 +1,6 @@
 import { Databases, ID, Query } from 'node-appwrite'
 import { DB_ID, COLLECTIONS } from '@shared/database/collections'
-import type { CreateEventData, CreateTransitionData } from './engine.types'
+import type { CreateEventData, CreateTransitionData, EventFilters } from './engine.types'
 
 export const createEvent = async (
     databases: Databases,
@@ -46,6 +46,51 @@ export const getLastThreeProductions = async (
     return result.documents.map((doc) => ({
         is_correct: doc.is_correct,
     }))
+}
+
+export const findAllEvents = async (
+    databases: Databases,
+    userId: string,
+    filters: EventFilters,
+    limit: number,
+    offset: number
+) => {
+    const queries = [
+        Query.equal('user_id', userId),
+        Query.orderDesc('$createdAt'),
+        Query.limit(limit),
+        Query.offset(offset),
+    ]
+
+    if (filters.vault_id) {
+        queries.push(Query.equal('vault_id', filters.vault_id))
+    }
+    if (filters.type) {
+        queries.push(Query.equal('type', filters.type))
+    }
+    if (filters.module) {
+        queries.push(Query.equal('module', filters.module))
+    }
+    if (filters.is_correct !== undefined) {
+        queries.push(Query.equal('is_correct', filters.is_correct === 'true'))
+    }
+
+    return databases.listDocuments(
+        DB_ID,
+        COLLECTIONS.VAULT_EVENTS,
+        queries
+    )
+}
+
+export const findEventById = async (
+    databases: Databases,
+    eventId: string
+) => {
+    return databases.getDocument(
+        DB_ID,
+        COLLECTIONS.VAULT_EVENTS,
+        eventId
+    )
 }
 
 export const getMostCommonError = async (

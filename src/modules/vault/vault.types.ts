@@ -11,14 +11,14 @@ export const VAULT_STATES = [
 export type VaultState = (typeof VAULT_STATES)[number]
 
 export const addVaultSchema = z.object({
-    term: z.string().min(1).max(255),
+    term: z.string().min(1).max(255).regex(/^\S+$/, 'Term must be a single word without spaces'),
     translation: z.string().min(1).max(255),
 })
 
 export type AddVaultRequest = z.infer<typeof addVaultSchema>
 
 export const updateVaultSchema = z.object({
-    term: z.string().min(1).max(255).optional(),
+    term: z.string().min(1).max(255).regex(/^\S+$/, 'Term must be a single word without spaces').optional(),
     translation: z.string().min(1).max(255).optional(),
 })
 

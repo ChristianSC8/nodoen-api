@@ -48,6 +48,23 @@ const findByUserAndTerm = async (
     return result.documents[0] ?? null
 }
 
+const findByUserAndTerms = async (
+    databases: Databases,
+    userId: string,
+    terms: string[]
+) => {
+    const result = await databases.listDocuments(
+        DB_ID,
+        COLLECTIONS.VAULT,
+        [
+            Query.equal('user_id', userId),
+            Query.equal('term', terms),
+            Query.limit(terms.length),
+        ]
+    )
+    return result.documents
+}
+
 const findByUserAndStates = async (
     databases: Databases,
     userId: string,
@@ -156,6 +173,7 @@ const removeTransitionsByVaultId = async (
 }
 
 export {
+    findByUserAndTerms,
     findByUserAndStates,
     findAllByUserId,
     findById,
