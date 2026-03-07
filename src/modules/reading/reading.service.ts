@@ -128,11 +128,6 @@ const generate = async (
     })
     .filter((e): e is NonNullable<typeof e> => e !== null)
 
-  logger.info(
-    { encounters: encounters.map(e => ({ word: e.word, fragment: e.fragment })) },
-    'reading: encounters to process'
-  )
-
   engineService.processEncounters(databases, {
     user_id: userId,
     module: 'reading',
