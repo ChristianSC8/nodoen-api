@@ -12,6 +12,7 @@ import { vaultRouter } from './modules/vault/vault.routes'
 import { readingRouter } from './modules/reading/reading.routes'
 import { writingRouter } from './modules/writing/writing.routes'
 import { engineRouter } from './modules/engine/engine.routes'
+import { dashboardRouter } from './modules/dashboard/dashboard.routes'
 import { printBanner } from './shared/utils/banner'
 
 const { port } = getConfig()
@@ -34,11 +35,13 @@ app.use('/preferences/*', authMiddleware)
 app.use('/reading/*', authMiddleware)
 app.use('/writing/*', authMiddleware)
 app.use('/events/*', authMiddleware)
+app.use('/dashboard/*', authMiddleware)
 
 app.route('/vault', vaultRouter)
 app.route('/preferences', preferencesRouter)
 app.route('/reading', readingRouter)
 app.route('/writing', writingRouter)
 app.route('/events', engineRouter)
+app.route('/dashboard', dashboardRouter)
 
 export default { port, fetch: app.fetch }
